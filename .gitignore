@@ -1,0 +1,33 @@
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Preferências locais de editores
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*~
+
+# Configuração local
+.env
+.env.*
+!.env.example
+*.log
+
+# Dependências e resultados de testes
+node_modules/
+/coverage/
+
+# Compilações e pacotes locais (Tauri)
+/dist/
+/packages/
+/target/
+/src-tauri/target/
+/src-tauri/gen/schemas/
+
+# Chaves privadas e certificados de assinatura
+*.key
+*.p12
+*.pfx

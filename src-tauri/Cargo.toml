@@ -1,0 +1,17 @@
+[package]
+name = "multi-timer"
+version = "1.0.0"
+authors = ["César Dainezi"]
+edition = "2021"
+description = "Temporizador de sequências com alarmes configuráveis"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+tauri-plugin-dialog = "2"
+
+[profile.dev]
+debug = 0

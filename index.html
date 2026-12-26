@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="pt-BR">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Multi Timer</title>
+
+        <link rel="stylesheet" href="css/style.css" />
+        <script src="js/alarms.js" defer></script>
+        <script src="js/storage.js" defer></script>
+        <script src="js/audio.js" defer></script>
+        <script src="js/timer.js" defer></script>
+        <script src="js/ui.js" defer></script>
+        <script src="js/main.js" defer></script>
+    </head>
+    <body>
+        <main class="app">
+            <header class="app-header">
+                <h1>Multi Timer <span class="app-version">v. 1.0</span></h1>
+                <button
+                    id="about-btn"
+                    aria-label="Sobre o Multi Timer"
+                    title="Sobre o Multi Timer"
+                    aria-expanded="false"
+                    aria-controls="about"
+                >
+                    ?
+                </button>
+            </header>
+
+            <section id="about" class="expandable" aria-labelledby="about-title" inert>
+                <div class="editor-wrapper">
+                    <div class="panel about-content">
+                        <h2 id="about-title">Sobre o Multi Timer</h2>
+                        <p>Criado por <strong>César Dainezi</strong> em dezembro de 2026.</p>
+                        <a
+                            href="https://github.com/cesardainezi/multi-timer/"
+                            aria-label="Repositório do Multi Timer no GitHub (abre em nova aba)"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            >github.com/cesardainezi/multi-timer/</a
+                        >
+                    </div>
+                </div>
+            </section>
+
+            <!-- Temporizador -->
+            <section class="timer" aria-label="Temporizador">
+                <span id="current-alarm"></span>
+
+                <div id="countdown" role="timer" aria-label="Tempo restante"></div>
+
+                <progress
+                    id="timer-progress"
+                    aria-label="Progresso restante da etapa"
+                    value="100"
+                    max="100"
+                ></progress>
+
+                <span id="next-alarm"></span>
+                <span id="timer-status" class="sr-only" role="status" aria-atomic="true"></span>
+            </section>
+
+            <!-- Controles -->
+            <section class="timer-controls" aria-label="Controles do temporizador">
+                <button id="reset-btn" title="Reiniciar" aria-label="Reiniciar">
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <path
+                            d="M3 12a9 9 0 1 1 9 9
+                             9.75 9.75 0 0 1-6.74-2.74L3 15"
+                        />
+                        <path d="M3 21v-6h6" />
+                    </svg>
+                </button>
+
+                <button id="play-btn" title="Iniciar" aria-label="Iniciar">
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <polygon points="6 3 20 12 6 21 6 3" />
+                    </svg>
+                </button>
+
+                <button id="skip-btn" title="Pular alarme" aria-label="Pular alarme">
+                    <svg aria-hidden="true" viewBox="0 0 24 24">
+                        <polygon points="5 4 15 12 5 20 5 4" />
+                        <line x1="19" y1="5" x2="19" y2="19" />
+                    </svg>
+                </button>
+            </section>
+
+            <!-- Lista de alarmes -->
+            <section class="alarms">
+                <header class="alarms-header">
+                    <h2>Alarmes</h2>
+                    <button id="add-alarm-btn">+ Adicionar</button>
+                </header>
+
+                <ul id="alarm-list" role="list" aria-label="Alarmes"></ul>
+            </section>
+
+            <!-- Configurações -->
+            <footer class="app-footer">
+                <label>
+                    <input type="checkbox" id="repeat" checked />
+                    Repetir sequência
+                </label>
+            </footer>
+        </main>
+    </body>
+</html>

@@ -1,0 +1,523 @@
+:root {
+    --bg: #18181b;
+    --surface: #27272a;
+    --border: #3f3f46;
+    --text: #fafafa;
+    --muted: #a1a1aa;
+    --primary: #3b82f6;
+    --primary-hover: #2563eb;
+    --active: #23354d;
+    --danger: #ef4444;
+    --radius: 8px;
+    --accent-text: #93c5fd;
+}
+
+/* Configurações gerais */
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 14px;
+    min-height: 100vh;
+}
+
+.app {
+    width: 100%;
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* Cabeçalho */
+
+.app-header {
+    gap: 8px;
+    flex-wrap: wrap;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+}
+
+.app-header h1 {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.app-version {
+    margin-left: 4px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 400;
+}
+
+#about-btn {
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border-radius: 50%;
+    color: var(--muted);
+    font-weight: 600;
+}
+
+#about-btn:hover,
+#about-btn[aria-expanded="true"] {
+    color: var(--accent-text);
+    background: var(--active);
+}
+
+.about-content {
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--muted);
+}
+
+.about-content h2 {
+    font-size: 15px;
+    color: var(--text);
+}
+
+.about-content p {
+    margin: 6px 0;
+}
+
+.about-content a {
+    color: var(--accent-text);
+    overflow-wrap: anywhere;
+}
+
+/* Temporizador */
+
+.timer {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    padding: 24px 0;
+}
+
+#current-alarm,
+#next-alarm {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+#countdown {
+    font-size: min(4rem, 21vw);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    letter-spacing: -2px;
+}
+
+/* Barra de progresso */
+
+#timer-progress {
+    appearance: none;
+    width: 100%;
+    height: 6px;
+    border: none;
+    border-radius: 10px;
+    overflow: hidden;
+    background: var(--border);
+}
+
+#timer-progress::-webkit-progress-bar {
+    background: var(--border);
+}
+
+#timer-progress::-webkit-progress-value {
+    background: var(--primary);
+    border-radius: 10px;
+    transition: width 0.3s linear;
+}
+
+#countdown.ringing {
+    color: var(--danger);
+}
+
+#timer-progress.ringing::-webkit-progress-value {
+    background: var(--danger);
+}
+
+/* Botões */
+
+button {
+    border: none;
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
+    padding: 10px 14px;
+    font: inherit;
+    cursor: pointer;
+    transition: background 0.15s;
+}
+
+button:hover {
+    background: var(--border);
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 2px;
+}
+
+/* Controles do temporizador */
+
+.timer-controls {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    padding-bottom: 24px;
+}
+
+.timer-controls button {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    height: 44px;
+    padding: 10px;
+}
+
+.timer-controls svg {
+    width: 22px;
+    height: 22px;
+
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+
+    pointer-events: none;
+}
+
+#play-btn svg {
+    fill: currentColor;
+    stroke: none;
+}
+
+#skip-btn svg polygon {
+    fill: currentColor;
+}
+
+#play-btn {
+    flex: 1.5;
+    background: var(--primary);
+    font-weight: 600;
+}
+
+#play-btn:hover {
+    background: var(--primary-hover);
+}
+
+/* Lista de alarmes */
+
+.alarms {
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+}
+
+.alarms-header {
+    flex-wrap: wrap;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+}
+
+.alarms-header h2 {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+#add-alarm-btn {
+    background: transparent;
+    color: var(--accent-text);
+    padding: 6px;
+}
+
+#add-alarm-btn:hover {
+    background: var(--surface);
+}
+
+#alarm-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    list-style: none;
+}
+
+.alarm-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 10px;
+    background: var(--surface);
+    border: 1px solid transparent;
+    border-radius: var(--radius);
+}
+
+.alarm-item.active {
+    background: var(--active);
+    border-color: var(--primary);
+}
+
+.alarm-name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.alarm-duration {
+    flex-shrink: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.alarm-item .edit-btn,
+.alarm-item .delete-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+
+    flex-shrink: 0;
+    width: 32px;
+    height: 32px;
+    padding: 7px;
+    font-size: 11px;
+
+    color: var(--muted);
+    background: transparent;
+
+    transition:
+        color 150ms ease,
+        background 150ms ease;
+}
+
+.alarm-item button svg {
+    width: 18px;
+    height: 18px;
+    pointer-events: none;
+}
+
+.alarm-item .edit-btn:hover,
+.alarm-item .edit-btn[aria-expanded="true"] {
+    color: var(--accent-text);
+    background: rgba(59, 130, 246, 0.12);
+}
+
+.alarm-item .delete-btn:hover {
+    color: var(--danger);
+    background: rgba(239, 68, 68, 0.12);
+}
+
+/* Rodapé */
+
+.app-footer {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+}
+
+.app-footer label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 13px;
+}
+
+input[type="checkbox"] {
+    accent-color: var(--primary);
+    width: 15px;
+    height: 15px;
+}
+
+/* Painéis expansíveis */
+
+.expandable {
+    display: grid;
+    grid-template-rows: 0fr;
+
+    transition: grid-template-rows 250ms ease 150ms;
+}
+
+.expandable.open {
+    grid-template-rows: 1fr;
+    transition-delay: 0ms;
+}
+
+.editor-wrapper {
+    overflow: hidden;
+    min-height: 0;
+}
+
+/* Formulário */
+
+.panel {
+    margin-top: 8px;
+    padding: 14px;
+
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    opacity: 0;
+    transform: translateY(-5px);
+
+    transition:
+        opacity 150ms ease,
+        transform 150ms ease;
+}
+
+.expandable.open .panel {
+    opacity: 1;
+    transform: translateY(0);
+
+    transition-delay: 250ms;
+}
+
+/* Campos */
+
+.editor-form label {
+    display: block;
+    color: var(--muted);
+    font-size: 12px;
+    margin-bottom: 6px;
+}
+
+.editor-form input {
+    width: 100%;
+    padding: 9px;
+    margin-bottom: 12px;
+
+    background: var(--bg);
+    color: var(--text);
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+
+    font: inherit;
+}
+
+.editor-form input:focus {
+    border-color: var(--primary);
+}
+
+.editor-duration {
+    display: flex;
+    gap: 10px;
+}
+
+.editor-duration > div {
+    flex: 1;
+    min-width: 0;
+}
+
+.editor-sound {
+    border-top: 1px solid var(--border);
+    padding-top: 12px;
+}
+
+/* Botões do formulário */
+
+.editor-actions {
+    flex-wrap: wrap;
+    display: flex;
+    justify-content: flex-end;
+    gap: 8px;
+}
+
+.save-btn {
+    background: var(--primary-hover);
+}
+
+.save-btn:hover {
+    background: #1d4ed8;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    button,
+    .alarm-item .edit-btn,
+    .alarm-item .delete-btn,
+    .expandable,
+    .panel {
+        transition: none;
+    }
+    #timer-progress::-webkit-progress-value {
+        transition: none;
+    }
+}
+
+/* Botões de ação dos alarmes */
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+@media (max-width: 380px) {
+    .app {
+        padding: 14px;
+    }
+
+    .alarm-item {
+        display: grid;
+        grid-template-columns: 1fr auto auto;
+        gap: 4px 8px;
+    }
+
+    .alarm-name {
+        grid-column: 1 / -1;
+        white-space: normal;
+        overflow-wrap: anywhere;
+    }
+}
+
+@media (pointer: coarse) {
+    #about-btn,
+    #add-alarm-btn,
+    .alarm-item .edit-btn,
+    .alarm-item .delete-btn,
+    .editor-actions button,
+    .app-footer label {
+        min-height: 44px;
+        min-width: 44px;
+    }
+
+    .editor-form input {
+        font-size: 16px;
+        min-height: 44px;
+    }
+}
+
+@media (forced-colors: active) {
+    .alarm-item.active {
+        border: 2px solid Highlight;
+    }
+
+    button {
+        border: 1px solid ButtonText;
+    }
+}
