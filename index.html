@@ -6,6 +6,158 @@
         <title>Multi Timer</title>
 
         <link rel="stylesheet" href="css/style.css" />
+        <style>
+            .language {
+                position: relative;
+                margin-left: auto;
+            }
+            .language .symbols {
+                position: absolute;
+                width: 0;
+                height: 0;
+            }
+            .language .translation-icon {
+                width: 20px;
+                height: 20px;
+                color: var(--muted);
+            }
+            .language svg {
+                width: 24px;
+                height: 16px;
+                border-radius: 3px;
+            }
+            #language-toggle {
+                display: flex;
+                gap: 6px;
+                align-items: center;
+                justify-content: center;
+
+                width: 58px;
+                height: 32px;
+                padding: 0;
+                background: transparent;
+            }
+            #language-toggle:hover,
+            #language-toggle[aria-expanded="true"] {
+                background: var(--surface);
+            }
+            #languages {
+                position: absolute;
+                z-index: 5;
+                right: 0;
+                top: calc(100% + 6px);
+                background: var(--surface);
+                border: 1px solid var(--border);
+                border-radius: var(--radius);
+                padding: 4px;
+                box-shadow: 0 6px 18px #0005;
+            }
+            #languages button {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                width: 100%;
+                padding: 10px;
+            }
+            #languages button[aria-pressed="true"] {
+                color: var(--accent-text);
+                background: var(--active);
+            }
+            @media (pointer: coarse) {
+                #language-toggle {
+                    width: 60px;
+                    height: 44px;
+                }
+                #languages button {
+                    min-height: 44px;
+                }
+            }
+            .delete-actions {
+                padding: 10px;
+            }
+            .delete-actions .cancel-btn {
+                background: var(--border);
+            }
+            .delete-actions .cancel-btn:hover {
+                background: #52525b;
+            }
+            .delete-actions .confirm-btn {
+                background: #b91c1c;
+            }
+            .delete-actions .confirm-btn:hover {
+                background: #991b1b;
+            }
+            .alarm-item .delete-btn[aria-expanded="true"] {
+                color: var(--danger);
+                background: rgba(239, 68, 68, 0.12);
+            }
+            .alarm-item .grip {
+                flex: none;
+                display: grid;
+                place-items: center;
+                width: 28px;
+                height: 32px;
+                margin-left: -5px;
+                padding: 0;
+                background: transparent;
+                color: var(--muted);
+                cursor: grab;
+                touch-action: none;
+                user-select: none;
+            }
+            .grip:disabled {
+                opacity: 0.4;
+                cursor: default;
+                touch-action: auto;
+            }
+            .alarm-item .grip:enabled:hover,
+            .alarm-item .grip[aria-pressed="true"] {
+                background: var(--border);
+                color: var(--accent-text);
+            }
+            .alarm-item.dragging {
+                position: relative;
+                z-index: 2;
+                box-shadow: 0 6px 18px #0007;
+                border-color: var(--accent-text);
+                opacity: 0.88;
+            }
+            .dragging .grip {
+                cursor: grabbing;
+            }
+            .alarm-group.drop-before {
+                box-shadow: 0 -3px var(--accent-text);
+            }
+            .alarm-group.drop-after {
+                box-shadow: 0 3px var(--accent-text);
+            }
+            #move-hint {
+                color: var(--accent-text);
+                font-size: 13px;
+                margin-bottom: 8px;
+            }
+            #move-hint:empty {
+                display: none;
+            }
+            @media (max-width: 380px) {
+                .alarm-item {
+                    grid-template-columns: auto 1fr auto auto;
+                }
+                .alarm-item .grip {
+                    grid-column: 1;
+                    grid-row: 1 / 3;
+                }
+                .alarm-item .alarm-name {
+                    grid-column: 2 / -1;
+                }
+            }
+            @media (pointer: coarse) {
+                .alarm-item .grip {
+                    width: 36px;
+                    height: 44px;
+                }
+            }
+        </style>
         <script src="js/alarms.js" defer></script>
         <script src="js/storage.js" defer></script>
         <script src="js/audio.js" defer></script>
@@ -16,7 +168,68 @@
     <body>
         <main class="app">
             <header class="app-header">
-                <h1>Multi Timer <span class="app-version">v. 1.0</span></h1>
+                <h1>Multi Timer <span class="app-version">v. 1.1.0</span></h1>
+                <div class="language">
+                    <svg aria-hidden="true" class="symbols">
+                        <symbol id="flag-br" aria-hidden="true" viewBox="0 0 36 24">
+                            <rect width="36" height="24" fill="#009b3a" />
+                            <path d="M3 12 18 2 33 12 18 22Z" fill="#ffdf00" />
+                            <circle cx="18" cy="12" r="6" fill="#002776" />
+                            <path
+                                d="M12.4 10Q18 10 23.4 14"
+                                fill="none"
+                                stroke="white"
+                                stroke-width="1.2"
+                            />
+                        </symbol>
+                        <symbol id="flag-us" aria-hidden="true" viewBox="0 0 36 24">
+                            <rect width="36" height="24" fill="#b22234" />
+                            <path
+                                stroke="white"
+                                stroke-width="1.85"
+                                d="M0 2.77h36M0 6.46h36M0 10.15h36M0 13.85h36M0 17.54h36M0 21.23h36"
+                            />
+                            <rect width="16" height="13" fill="#3c3b6e" />
+                            <path
+                                stroke="white"
+                                stroke-width="1.4"
+                                stroke-dasharray="1.4 2.2"
+                                d="M1.8 2.5h14M1.8 6.5h14M1.8 10.5h14M3.6 4.5h11M3.6 8.5h11"
+                            />
+                        </symbol>
+                    </svg>
+                    <button
+                        id="language-toggle"
+                        aria-label="Idioma"
+                        title="Idioma"
+                        aria-expanded="false"
+                        aria-controls="languages"
+                    >
+                        <svg
+                            class="translation-icon"
+                            aria-hidden="true"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="1.8"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        >
+                            <path
+                                d="M2 5h13M8.5 2v3M12.5 5C11 11 7 15 2 17M5 8c1.5 3.2 3.4 5.2 6 7M12 22l5-13 5 13M14 18h6"
+                            />
+                        </svg>
+                        <svg aria-hidden="true"><use href="#flag-us" /></svg>
+                    </button>
+                    <div id="languages" role="group" aria-label="Idioma" hidden>
+                        <button lang="en" data-language="en">
+                            <svg aria-hidden="true"><use href="#flag-us" /></svg> English
+                        </button>
+                        <button lang="pt" data-language="pt">
+                            <svg aria-hidden="true"><use href="#flag-br" /></svg> Português
+                        </button>
+                    </div>
+                </div>
                 <button
                     id="about-btn"
                     aria-label="Sobre o Multi Timer"
@@ -94,6 +307,21 @@
                     <button id="add-alarm-btn">+ Adicionar</button>
                 </header>
 
+                <template id="grip-template">
+                    <button type="button" class="grip">
+                        <svg aria-hidden="true" viewBox="0 0 18 18" fill="currentColor">
+                            <circle cx="6" cy="4" r="1.5" />
+                            <circle cx="12" cy="4" r="1.5" />
+                            <circle cx="6" cy="9" r="1.5" />
+                            <circle cx="12" cy="9" r="1.5" />
+                            <circle cx="6" cy="14" r="1.5" />
+                            <circle cx="12" cy="14" r="1.5" />
+                        </svg>
+                    </button>
+                </template>
+                <span id="move-help" class="sr-only"></span>
+                <span id="move-status" class="sr-only" role="status"></span>
+                <p id="move-hint" role="status"></p>
                 <ul id="alarm-list" role="list" aria-label="Alarmes"></ul>
             </section>
 
@@ -105,5 +333,470 @@
                 </label>
             </footer>
         </main>
+        <template id="delete-template">
+            <div class="alarm-editor expandable" role="group" inert>
+                <div class="editor-wrapper">
+                    <div class="panel editor-actions delete-actions">
+                        <button type="button" class="cancel-btn">Cancelar</button>
+                        <button type="button" class="confirm-btn">Confirmar</button>
+                    </div>
+                </div>
+            </div>
+        </template>
+        <script>
+            document.addEventListener("DOMContentLoaded", () => {
+                const picker = document.querySelector(".language");
+                const toggle = document.getElementById("language-toggle");
+                const options = document.getElementById("languages");
+                const app = document.querySelector(".app");
+                const key = "multiTimer.language";
+                const locale = navigator.language.toLowerCase();
+                let language = ["pt-br", "pt-pt"].includes(locale) ? "pt" : "en";
+                try {
+                    const saved = localStorage.getItem(key);
+                    if (saved === "pt" || saved === "en") language = saved;
+                } catch {
+                    /* A escolha ainda funciona durante a sessão. */
+                }
+
+                const words = new Map(
+                    Object.entries({
+                        Idioma: "Language",
+                        "Sobre o Multi Timer": "About Multi Timer",
+                        "Criado por": "Created by",
+                        "em dezembro de 2026.": "in December 2026.",
+                        "Repositório do Multi Timer no GitHub (abre em nova aba)":
+                            "Multi Timer on GitHub (opens in a new tab)",
+                        Temporizador: "Timer",
+                        "Tempo restante": "Time remaining",
+                        "Progresso restante da etapa": "Remaining progress for this stage",
+                        "Controles do temporizador": "Timer controls",
+                        Reiniciar: "Reset",
+                        Iniciar: "Start",
+                        Pausar: "Pause",
+                        "Pular alarme": "Skip alarm",
+                        Alarmes: "Alarms",
+                        "+ Adicionar": "+ Add",
+                        "Repetir sequência": "Repeat sequence",
+                        "Configurar alarme": "Edit alarm",
+                        "Excluir alarme": "Delete alarm",
+                        "Adicionar alarme": "Add alarm",
+                        "Nome do alarme": "Alarm name",
+                        Minutos: "Minutes",
+                        Segundos: "Seconds",
+                        "Duração do som (segundos)": "Sound duration (seconds)",
+                        Cancelar: "Cancel",
+                        Confirmar: "Confirm",
+                        Salvar: "Save",
+                        "Nenhum alarme": "No alarms",
+                        "Adicione um alarme": "Add an alarm",
+                        "Último alarme": "Last alarm",
+                        Tocando: "Ringing",
+                        Pausado: "Paused",
+                        Pronto: "Ready",
+                        "Contagem em andamento": "Counting down",
+                        "Sequência encerrada": "Sequence complete",
+                    }),
+                );
+                const reverse = new Map(Array.from(words, ([pt, en]) => [en, pt]));
+
+                // Traduz os controles sem alterar os nomes informados pelo usuário.
+                function translate(value) {
+                    const english = language === "en";
+                    const dictionary = english ? words : reverse;
+                    if (dictionary.has(value)) return dictionary.get(value);
+                    if (english) {
+                        return value
+                            .replace(/^Configurar alarme (\d+), /, "Edit alarm $1, ")
+                            .replace(/^Excluir alarme (\d+), /, "Delete alarm $1, ")
+                            .replace(/^Editar alarme (\d+)$/, "Edit alarm $1");
+                    }
+                    return value
+                        .replace(/^Edit alarm (\d+), /, "Configurar alarme $1, ")
+                        .replace(/^Delete alarm (\d+), /, "Excluir alarme $1, ")
+                        .replace(/^Edit alarm (\d+)$/, "Editar alarme $1");
+                }
+
+                function localize(element) {
+                    for (const attr of ["title", "aria-label"]) {
+                        const value = element.getAttribute(attr);
+                        if (value && translate(value) !== value)
+                            element.setAttribute(attr, translate(value));
+                    }
+                    if (
+                        !element.matches(
+                            "h2, .about-content p, label, button, #current-alarm, #next-alarm, #timer-status",
+                        )
+                    )
+                        return;
+                    for (const node of element.childNodes) {
+                        if (node.nodeType !== Node.TEXT_NODE) continue;
+                        const value = node.data.trim();
+                        let result = translate(value);
+                        if (language === "en") {
+                            if (element.id === "current-alarm") {
+                                result = result
+                                    .replace(/\((\d+) de (\d+)\)$/, "($1 of $2)")
+                                    .replace(
+                                        / — (Tocando|Pausado)$/,
+                                        (_, state) => " — " + translate(state),
+                                    );
+                            }
+                            if (element.id === "next-alarm")
+                                result = result.replace(/^Próximo: /, "Next: ");
+                            if (element.id === "timer-status") {
+                                result = result.replace(
+                                    /, (\d+) de (\d+)\. ([^.]+)$/,
+                                    (_, i, total, state) =>
+                                        ", " + i + " of " + total + ". " + translate(state),
+                                );
+                            }
+                        }
+                        if (value !== result) node.data = node.data.replace(value, () => result);
+                    }
+                }
+
+                function localizeTree(root) {
+                    localize(root);
+                    root.querySelectorAll(
+                        "h2, .about-content p, label, button, [title], [aria-label], #current-alarm, #next-alarm, #timer-status",
+                    ).forEach(localize);
+                }
+
+                // Os scripts da interface recriam formulários e mensagens a cada transição.
+                const observer = new MutationObserver((records) => {
+                    for (const record of records) {
+                        if (record.target === countdown) continue;
+                        localize(record.target);
+                        for (const added of record.addedNodes) {
+                            if (added.nodeType === Node.ELEMENT_NODE) localizeTree(added);
+                        }
+                    }
+                });
+
+                const useDefaults = !settings?.alarms;
+                const defaults = useDefaults ? alarms.slice() : [];
+                function applyLanguage() {
+                    const english = language === "en";
+                    document.documentElement.lang = english ? "en" : locale === "pt-pt" ? "pt-PT" : "pt-BR";
+                    toggle.querySelector("use").setAttribute("href", english ? "#flag-us" : "#flag-br");
+                    for (const button of options.children) {
+                        button.setAttribute("aria-pressed", String(button.dataset.language === language));
+                    }
+                    defaults.forEach((alarm, i) => {
+                        const index = alarms.indexOf(alarm);
+                        if (index < 0) return;
+                        alarm.name = (english ? "Alarm " : "Alarme ") + (i + 1);
+                        const item = alarmItems[index];
+                        item.querySelector(".alarm-name").textContent = alarm.name;
+                        labelAlarmActions(
+                            item.querySelector(".edit-btn"),
+                            item.querySelector(".delete-btn"),
+                            index,
+                            alarm.name,
+                        );
+                    });
+                    updateDisplay();
+                    localizeTree(app);
+                    prepareHandles();
+                }
+
+                function setOpen(open) {
+                    options.hidden = !open;
+                    toggle.setAttribute("aria-expanded", String(open));
+                    if (open) options.querySelector('[aria-pressed="true"]').focus();
+                }
+                toggle.addEventListener("click", () => setOpen(options.hidden));
+                options.addEventListener("click", (event) => {
+                    const button = event.target.closest("[data-language]");
+                    if (!button) return;
+                    language = button.dataset.language;
+                    try {
+                        localStorage.setItem(key, language);
+                    } catch {
+                        /* Apenas nesta sessão. */
+                    }
+                    applyLanguage();
+                    setOpen(false);
+                    toggle.focus();
+                });
+                picker.addEventListener("keydown", (event) => {
+                    if (event.key === "Escape") {
+                        setOpen(false);
+                        toggle.focus();
+                    }
+                });
+                document.addEventListener("click", (event) => {
+                    if (!picker.contains(event.target)) setOpen(false);
+                });
+                picker.addEventListener("focusout", (event) => {
+                    if (event.relatedTarget && !picker.contains(event.relatedTarget)) setOpen(false);
+                });
+                addBtn.addEventListener("click", () => {
+                    if (language === "en" && !addEditor.inert) {
+                        const input = addEditor.querySelector(".input-name");
+                        input.value = "Alarm " + (alarms.length + 1);
+                        input.select();
+                    }
+                });
+                const hint = document.getElementById("move-hint");
+                const moveStatus = document.getElementById("move-status");
+                let selected = null;
+                let drag = null;
+
+                function prepareHandles() {
+                    const help =
+                        language === "en"
+                            ? "Drag to reorder, select two handles or use the up and down arrows"
+                            : "Arraste para ordenar, selecione duas alças ou use as setas para cima e para baixo";
+                    alarmItems.forEach((item, index) => {
+                        let grip = item.querySelector(".grip");
+                        if (!grip) {
+                            grip = document
+                                .getElementById("grip-template")
+                                .content.firstElementChild.cloneNode(true);
+                            item.prepend(grip);
+                        }
+                        grip.disabled = alarms.length < 2;
+                        grip.title = help;
+                        grip.setAttribute(
+                            "aria-label",
+                            (language === "en" ? "Move alarm " : "Mover alarme ") + (index + 1),
+                        );
+                        grip.setAttribute("aria-describedby", "move-help");
+                        grip.setAttribute("aria-pressed", String(grip === selected));
+                    });
+                    document.getElementById("move-help").textContent = help;
+                }
+
+                function clearSelection() {
+                    selected?.setAttribute("aria-pressed", "false");
+                    selected = null;
+                    hint.textContent = "";
+                }
+
+                function indexOfGrip(grip) {
+                    return alarmItems.indexOf(grip.closest(".alarm-item"));
+                }
+
+                function moveAlarm(from, to) {
+                    clearSelection();
+                    if (from === to || !alarms[from] || !alarms[to]) return;
+                    // Acompanhe o objeto ativo, mesmo quando dois alarmes têm o mesmo nome.
+                    const active = alarms[currentIndex];
+                    const editor = alarmList.querySelector(".alarm-editor.open form");
+                    const editing =
+                        editor &&
+                        alarms[alarmItems.indexOf(editor.closest(".alarm-group").firstElementChild)];
+                    const draft =
+                        editor && Array.from(editor.querySelectorAll("input"), (field) => field.value);
+                    const [moved] = alarms.splice(from, 1);
+                    alarms.splice(to, 0, moved);
+                    currentIndex = alarms.indexOf(active);
+                    persistSettings();
+                    renderAlarms();
+                    prepareHandles();
+                    if (editing) {
+                        const item = alarmItems[alarms.indexOf(editing)];
+                        item.querySelector(".edit-btn").click();
+                        item.parentElement
+                            .querySelectorAll("input")
+                            .forEach((field, i) => (field.value = draft[i]));
+                    }
+                    alarmItems[to].querySelector(".grip").focus();
+                    moveStatus.textContent =
+                        moved.name + (language === "en" ? ", position " : ", posição ") + (to + 1);
+                }
+
+                alarmList.addEventListener("click", (event) => {
+                    const grip = event.target.closest(".grip");
+                    if (!grip || grip.disabled) return;
+                    if (selected) {
+                        moveAlarm(indexOfGrip(selected), indexOfGrip(grip));
+                    } else {
+                        selected = grip;
+                        grip.setAttribute("aria-pressed", "true");
+                        hint.textContent =
+                            language === "en"
+                                ? "Select the destination handle. Esc cancels."
+                                : "Selecione a alça de destino. Esc cancela.";
+                    }
+                });
+                document.addEventListener("click", (event) => {
+                    if (!event.target.closest(".grip")) clearSelection();
+                });
+                alarmList.addEventListener("keydown", (event) => {
+                    if (!event.target.matches(".grip") || drag) return;
+                    if (!["ArrowUp", "ArrowDown"].includes(event.key)) return;
+                    event.preventDefault();
+                    const from = indexOfGrip(event.target);
+                    moveAlarm(from, from + (event.key === "ArrowUp" ? -1 : 1));
+                });
+
+                function endDrag(commit) {
+                    if (!drag) return;
+                    const { grip, item, id, frame, target, from, to, moving } = drag;
+                    drag = null;
+                    cancelAnimationFrame(frame);
+                    target?.classList.remove("drop-before", "drop-after");
+                    item.classList.remove("dragging");
+                    item.style.removeProperty("transform");
+                    if (grip.hasPointerCapture(id)) grip.releasePointerCapture(id);
+                    if (moving) {
+                        // O navegador também produz um clique ao soltar o ponteiro.
+                        const suppressClick = (event) => event.stopPropagation();
+                        grip.addEventListener("click", suppressClick, { once: true });
+                        setTimeout(() => grip.removeEventListener("click", suppressClick), 0);
+                        if (commit && item.isConnected) moveAlarm(from, to);
+                    }
+                }
+
+                function paintDrag() {
+                    const d = drag;
+                    if (!d || !d.moving) return;
+                    if (!d.item.isConnected) return endDrag(false);
+                    const edge = 48;
+                    const scroll = d.y < edge ? -10 : d.y > innerHeight - edge ? 10 : 0;
+                    const previousScroll = window.scrollY;
+                    if (scroll) window.scrollBy(0, scroll);
+                    const bounds = alarmList.getBoundingClientRect();
+                    const top = d.item.parentElement.getBoundingClientRect().top;
+                    const height = d.item.offsetHeight;
+                    const delta = Math.max(bounds.top - top, Math.min(d.y - d.offset, bounds.bottom - height) - top);
+                    const center = d.y - d.offset + height / 2;
+                    let to = 0;
+                    for (const item of alarmItems) {
+                        if (item === d.item) continue;
+                        const rect = item.getBoundingClientRect();
+                        if (center > rect.top + rect.height / 2) to++;
+                    }
+                    d.item.style.transform = "translateY(" + delta + "px)";
+                    if (d.to !== to) {
+                        d.target?.classList.remove("drop-before", "drop-after");
+                        d.to = to;
+                        d.target = to === d.from ? null : alarmItems[to].parentElement;
+                        d.target?.classList.add(to < d.from ? "drop-before" : "drop-after");
+                    }
+                    d.frame = window.scrollY !== previousScroll ? requestAnimationFrame(paintDrag) : null;
+                }
+
+                alarmList.addEventListener("pointerdown", (event) => {
+                    const grip = event.target.closest(".grip");
+                    if (!grip || grip.disabled || drag || event.button !== 0 || !event.isPrimary) return;
+                    const item = grip.closest(".alarm-item");
+                    const from = indexOfGrip(grip);
+                    grip.setPointerCapture(event.pointerId);
+                    drag = {
+                        grip,
+                        item,
+                        from,
+                        to: from,
+                        id: event.pointerId,
+                        start: event.clientY,
+                        offset: event.clientY - item.getBoundingClientRect().top,
+                    };
+                });
+                alarmList.addEventListener("pointermove", (event) => {
+                    if (!drag || drag.id !== event.pointerId) return;
+                    if (!drag.moving) {
+                        if (Math.abs(event.clientY - drag.start) < 5) return;
+                        clearSelection();
+                        drag.moving = true;
+                        drag.item.classList.add("dragging");
+                    }
+                    drag.y = event.clientY;
+                    if (!drag.frame) drag.frame = requestAnimationFrame(paintDrag);
+                });
+                alarmList.addEventListener("pointerup", (event) => {
+                    if (!drag || event.pointerId !== drag.id) return;
+                    if (drag.moving) {
+                        drag.y = event.clientY;
+                        cancelAnimationFrame(drag.frame);
+                        paintDrag();
+                    }
+                    endDrag(true);
+                });
+                for (const type of ["pointercancel", "lostpointercapture"]) {
+                    alarmList.addEventListener(type, (event) => {
+                        if (drag?.id === event.pointerId) endDrag(false);
+                    });
+                }
+                document.addEventListener("keydown", (event) => {
+                    if (event.key === "Escape") {
+                        endDrag(false);
+                        clearSelection();
+                    }
+                });
+                window.addEventListener("blur", () => endDrag(false));
+                new MutationObserver(() => {
+                    if (drag && !drag.item.isConnected) endDrag(false);
+                    clearSelection();
+                    prepareHandles();
+                }).observe(alarmList, { childList: true });
+                function createDeletePanel(trigger, index) {
+                    const panel = document
+                        .getElementById("delete-template")
+                        .content.firstElementChild.cloneNode(true);
+                    panel.id = "delete-panel-" + index;
+                    panel.trigger = trigger;
+                    trigger.id = "delete-trigger-" + index;
+                    panel.setAttribute("aria-labelledby", trigger.id);
+                    trigger.setAttribute("aria-controls", panel.id);
+                    trigger.closest(".alarm-group").append(panel);
+                    localizeTree(panel);
+
+                    function cancel() {
+                        closeEditors();
+                        trigger.focus();
+                    }
+                    panel.querySelector(".cancel-btn").onclick = cancel;
+                    panel.addEventListener("keydown", (event) => {
+                        if (event.key === "Escape") cancel();
+                    });
+                    panel.querySelector(".confirm-btn").onclick = () => {
+                        if (panel.inert || !panel.isConnected) return;
+                        closeEditors();
+                        removeAlarm(index);
+                        onAlarmRemoved(index);
+                        persistSettings();
+                        renderAlarms();
+                        const next = alarmItems[index] ?? alarmItems.at(-1);
+                        (next?.querySelector(".edit-btn") ?? addBtn).focus();
+                    };
+                    return panel;
+                }
+
+                // Intercepta o clique antes da confirmação externa, inclusive após recriar a lista.
+                alarmList.addEventListener(
+                    "click",
+                    (event) => {
+                        const trigger = event.target.closest(".delete-btn");
+                        if (!trigger) return;
+                        event.stopPropagation();
+                        const index = alarmItems.indexOf(trigger.closest(".alarm-item"));
+                        if (index < 0) return;
+                        const panel =
+                            document.getElementById("delete-panel-" + index) ??
+                            createDeletePanel(trigger, index);
+                        const wasOpen = !panel.inert;
+                        closeEditors();
+                        if (wasOpen) return;
+                        panel.getBoundingClientRect();
+                        panel.inert = false;
+                        panel.classList.add("open");
+                        trigger.setAttribute("aria-expanded", "true");
+                        panel.querySelector(".cancel-btn").focus({ preventScroll: true });
+                    },
+                    true,
+                );
+
+                applyLanguage();
+                observer.observe(app, {
+                    subtree: true,
+                    childList: true,
+                    attributeFilter: ["title", "aria-label"],
+                });
+            });
+        </script>
     </body>
 </html>

@@ -5,12 +5,12 @@ const DEFAULT_SOUND_SECONDS = 5;
 
 let alarms = [
     {
-        name: "Sentado",
+        name: "Alarme 1",
         duration: 16 * 60,
         soundDuration: DEFAULT_SOUND_SECONDS,
     },
     {
-        name: "Em pé",
+        name: "Alarme 2",
         duration: 6 * 60,
         soundDuration: DEFAULT_SOUND_SECONDS,
     },

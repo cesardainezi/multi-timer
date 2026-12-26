@@ -60,7 +60,7 @@ function setup(storage = { getItem: () => null, setItem() {} }, native) {
         now: 0,
         sounds: [],
         confirm: () => true,
-        document: { getElementById: element, createElement: element, querySelectorAll },
+        document: { documentElement: {lang: "pt-BR"}, getElementById: element, createElement: element, querySelectorAll },
         localStorage: storage,
         setInterval: () => 1,
         clearInterval() {},
@@ -224,7 +224,7 @@ test("dados ilegíveis ou sem itens válidos preservam os padrões e a gravaçã
     for (const raw of ["{", "null", "{}", '{"alarms":42}', '{"alarms":[null],"repeat":"false"}']) {
         const storage = storedSettings(raw);
         const run = setup(storage);
-        assert.equal(run("alarms[0].name"), "Sentado");
+        assert.equal(run("alarms[0].name"), "Alarme 1");
         assert.equal(run("repeat.checked"), true);
         assert.equal(storage.getItem("multiTimer"), raw);
     }
@@ -379,4 +379,25 @@ test("uma confirmação pendente não exclui outro alarme no mesmo índice", asy
     resolve(true);
     await pending;
     assert.equal(run("alarms[0].name"), "Novo");
+});
+
+test("a confirmação acompanha o idioma selecionado no desktop e na web", async () => {
+    const languages = [];
+    const desktopRun = setup(undefined, {
+        core: { async invoke(command, params) {
+            assert.equal(command, "confirm_delete");
+            languages.push(params.language);
+            return false;
+        }},
+    });
+    const web = setup();
+    web("const messages = []; confirm = message => {messages.push(message); return false;}");
+    for (const lang of ["pt-BR", "pt-PT", "en"]) {
+        for (const run of [desktopRun, web]) {
+            await run("document.documentElement.lang = '" + lang + "'; deleteAlarm(0)");
+            assert.equal(run("alarms.length"), 2);
+        }
+    }
+    assert.deepEqual(languages, ["pt", "pt", "en"]);
+    assert.deepEqual([...web("messages")], ["Excluir este alarme?", "Excluir este alarme?", "Delete this alarm?"]);
 });

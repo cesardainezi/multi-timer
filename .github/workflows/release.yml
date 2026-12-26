@@ -64,6 +64,25 @@ jobs:
         env:
           APPIMAGE_EXTRACT_AND_RUN: "1"
       - run: node scripts/packages.cjs ${{ matrix.platform }}
+      - name: ZIP Windows x64
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $version = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $release = 'src-tauri/target/release'
+          $exe = @(Get-ChildItem $release -File | Where-Object { $_.Name -in 'multi-timer.exe', 'Multi Timer.exe' })
+          if ($exe.Count -ne 1) { throw 'Executável do Multi Timer ausente ou ambíguo' }
+          $stage = New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/Multi-Timer"
+          Copy-Item -LiteralPath $exe[0].FullName -Destination "$stage/Multi Timer.exe"
+          Get-ChildItem $release -File -Filter '*.dll' | Copy-Item -Destination $stage
+          Compress-Archive -Path "$stage/*" -DestinationPath "packages/Multi-Timer-$version-windows-x64.zip"
+      - name: ZIP macOS universal
+        if: runner.os == 'macOS'
+        run: |
+          version=$(node -p "require('./package.json').version")
+          app="src-tauri/target/universal-apple-darwin/release/bundle/macos/Multi Timer.app"
+          test -d "$app"
+          ditto -c -k --sequesterRsrc --keepParent "$app" "packages/Multi-Timer-$version-macos-universal.zip"
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.platform }}
@@ -81,12 +100,24 @@ jobs:
         with:
           path: packages
           merge-multiple: true
-      - name: Publicar instaladores e somas SHA-256
+      - name: Validar e publicar pacotes e somas SHA-256
         working-directory: packages
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          version="${GITHUB_REF_NAME#v}"
+          prefix="Multi-Timer-$version"
+          for file in "$prefix"-windows-x64.{exe,msi,zip} "$prefix"-linux-x64.{deb,AppImage} "$prefix"-macos-universal.{dmg,zip}; do
+            test -s "$file"
+          done
+          unzip -tq "$prefix-windows-x64.zip"
+          unzip -tq "$prefix-macos-universal.zip"
+          unzip -Z1 "$prefix-windows-x64.zip" | grep -Fx 'Multi Timer.exe'
+          unzip -Z1 "$prefix-macos-universal.zip" | grep -E '^Multi Timer\.app/Contents/MacOS/[^/]+$'
           sha256sum * > SHA256SUMS.txt
+          notes=(--generate-notes)
+          if [[ "$GITHUB_REF_NAME" == "v1.1.0" ]]; then
+            notes=(--notes "English and Portuguese language selection, drag-and-drop and keyboard reordering, and inline deletion confirmation. Default alarm names were corrected.")
+          fi
           gh release create "$GITHUB_REF_NAME" ./* --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "Multi Timer $GITHUB_REF_NAME" --generate-notes \
-            --notes "Windows x64 (.exe ou .msi), Linux x64 (.deb ou .AppImage) e macOS Intel/Apple Silicon (.dmg). Pacotes sem certificado de assinatura de distribuição."
+            --title "Multi Timer $GITHUB_REF_NAME" "${notes[@]}"

@@ -1,65 +1,47 @@
 # Multi Timer
 
-Temporizador para organizar uma rotina em etapas que se repetem. Cada alarme tem nome, duração e sinal sonoro próprios. Ao terminar o sinal, o Multi Timer inicia a próxima contagem automaticamente.
+**English** · [Português](README.pt-BR.md) · [Download v1.1.0](https://github.com/cesardainezi/multi-timer/releases/tag/v1.1.0)
 
-## Aplicativo desktop
+Multi Timer runs a sequence of countdowns for routines such as focus sessions, exercise intervals and breaks. Give each alarm a name, a countdown and a sound duration. Run the sequence once or repeat it automatically.
 
-O Multi Timer usa Tauri 2 e a mesma interface em HTML, CSS e JavaScript da versão web. Consulte [Releases](https://github.com/cesardainezi/multi-timer/releases) para verificar os pacotes publicados. Em **Assets**, escolha o arquivo correspondente ao seu sistema.
+## Downloads
 
-| Sistema | Arquitetura | Pacote |
+Choose a package from the [latest release](https://github.com/cesardainezi/multi-timer/releases/latest). The **Source code** archives are for development.
+
+| Platform | Installation | Run without an installer |
 | --- | --- | --- |
-| Windows | x64 | Instalador `.exe` ou `.msi` |
-| Linux | x64 | `.deb` ou `.AppImage` |
-| macOS | Intel e Apple Silicon | `.dmg` universal |
+| Windows x64 | `.exe` or `.msi` | Extract the entire Windows ZIP and open `Multi Timer.exe`. Keep any included DLLs next to it. |
+| macOS, Intel and Apple Silicon | Universal `.dmg` | Extract the macOS ZIP and open `Multi Timer.app`. |
+| Linux x64 | `.deb` | Make the `.AppImage` executable, then run it. |
 
-A automação atual não usa certificados de distribuição nem notarização da Apple. O sistema pode exibir alertas ou bloquear a abertura. A release também inclui `SHA256SUMS.txt` com os hashes dos pacotes.
+The Windows ZIP requires the [Microsoft WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/). The Windows installers can download it if needed. The packages have no distribution signing certificate or Apple notarization, so your system may display a warning or block launch. Each release includes `SHA256SUMS.txt`.
 
-### Versão web
+To use the web version, open [index.html](index.html) with the `css` and `js` folders alongside it. No build step is required.
 
-Abra [index.html](index.html) mantendo as pastas `css` e `js` ao lado do arquivo. Não é necessário instalar dependências nem iniciar um servidor.
+## Using Multi Timer
 
-## Como usar
+- Choose **+ Add** or the gear icon to set a name, minutes, seconds and sound duration.
+- Drag the six-dot handle to reorder alarms. You can also select two handles or focus one and press ↑ or ↓. The current countdown keeps running.
+- Use the center button to start, pause or resume. The side buttons reset the sequence or skip to the next alarm.
+- Select **Repeat sequence** to restart after the last sound. Use the trash icon to reveal **Cancel** and **Confirm** under the alarm.
+- Select English or Portuguese from the language menu. The initial language is Portuguese for `pt-BR` and `pt-PT`, and English otherwise. A manual choice takes priority.
 
-1. Clique em **+ Adicionar** ou na engrenagem de um alarme existente.
-2. Defina o nome, os minutos, os segundos e a duração do sinal sonoro. Clique em **Salvar**.
-3. Marque **Repetir sequência** para voltar ao primeiro alarme depois do último sinal.
-4. Use o botão central para iniciar, pausar ou retomar. Os botões laterais permitem reiniciar a sequência ou pular para o próximo alarme.
+Each sound is a separate timed stage. The default sequence lasts **22 minutes and 10 seconds**.
 
-Use **Tab** para navegar entre os controles e **Esc** para fechar o formulário ou o painel Sobre quando o foco estiver dentro deles.
-
-### Exemplo de sequência
-
-| Etapa inicial | Contagem | Sinal sonoro |
+| Alarm | Countdown | Sound |
 | --- | ---: | ---: |
-| Sentado | 16:00 | 5 s |
-| Em pé | 06:00 | 5 s |
+| Alarm 1 | 16:00 | 5 s |
+| Alarm 2 | 06:00 | 5 s |
 
-O sinal ocupa uma etapa própria. Com os valores iniciais, cada ciclo dura **22 minutos e 10 segundos**.
+The app saves alarms, order, language and repeat preferences locally. Desktop and browser storage are separate. Reopening starts at the first alarm. If the system suspends the app, it catches up on resume without replaying missed sounds.
 
-## Dados e funcionamento em segundo plano
+## Implementation
 
-O Multi Timer salva a lista de alarmes e a opção de repetição no `localStorage`. O aplicativo desktop e o navegador têm armazenamentos separados. As configurações feitas no navegador não são importadas automaticamente. Ao recarregar a página, a contagem volta ao início. Se o armazenamento estiver bloqueado, as alterações valem apenas para a sessão atual.
+The desktop app uses **Tauri 2** to package the same HTML, CSS and vanilla JavaScript used in the browser. The [timer](js/timer.js) calculates time from stage deadlines to avoid accumulating callback delays. The [audio module](js/audio.js) schedules beeps with the Web Audio API. [Rust](src-tauri/src/main.rs) handles native integration.
 
-Se o sistema suspender o aplicativo ou o navegador suspender a aba, o som pode não tocar no horário previsto. Ao voltar, o temporizador calcula a etapa correspondente ao tempo decorrido e ignora sinais já encerrados.
+## Development
 
-## Desenvolvimento
-
-A interface usa HTML, CSS e JavaScript puro. A Web Audio API gera os sinais sonoros.
-
-| Arquivo | Responsabilidade |
-| --- | --- |
-| [index.html](index.html) | Estrutura da interface e ordem de carregamento dos scripts |
-| [css/style.css](css/style.css) | Tema, layout responsivo e transições |
-| [js/main.js](js/main.js) | Inicialização e integração dos controles |
-| [js/alarms.js](js/alarms.js) | Configurações iniciais, validação e alterações nos alarmes |
-| [js/timer.js](js/timer.js) | Contagem, pausas e transições entre etapas |
-| [js/audio.js](js/audio.js) | Geração e interrupção dos sinais |
-| [js/storage.js](js/storage.js) | Leitura e gravação das preferências |
-| [js/ui.js](js/ui.js) | Exibição do tempo, lista e formulários |
-
-### Executar e compilar
-
-Instale Node.js 24, Rust estável e os [pré-requisitos do Tauri para seu sistema](https://v2.tauri.app/start/prerequisites/). No Windows, use o conjunto de ferramentas de C++ do Visual Studio com Windows SDK e WebView2. Execute na raiz do projeto.
+Install Node.js 24, stable Rust and the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your platform. Run these commands from the project root.
 
 ```sh
 npm ci
@@ -67,25 +49,12 @@ npm test
 npm run dev
 ```
 
-Para gerar os pacotes locais, execute `npm run build`. Os resultados ficam em `src-tauri/target/release/bundle/`. Para um DMG universal, instale os dois destinos Rust com `rustup target add aarch64-apple-darwin x86_64-apple-darwin` no macOS e execute `npm run build -- --target universal-apple-darwin --bundles app,dmg`.
+Run `npm run build` for local packages. [The frontend script](scripts/frontend.cjs) copies the page and its resources into `dist/` before development and builds. Edit the originals and restart the development process to refresh the copy.
 
-O Tauri executa [scripts/frontend.cjs](scripts/frontend.cjs) antes de iniciar ou compilar. Ele copia a página e seus recursos para `dist/`. Edite os arquivos originais e reinicie o modo de desenvolvimento para atualizar a cópia. Os comandos nativos em [main.rs](src-tauri/src/main.rs) confirmam exclusões e abrem o repositório no navegador padrão.
+## Releases
 
-Os testes automatizados cobrem a sequência, a persistência, a interface simulada, os comandos desktop simulados e as regras de publicação. Para um teste manual, crie dois alarmes de poucos segundos, pause durante o sinal, retome e confira a transição. Reabra o aplicativo para conferir a persistência.
+Run [Desktop](.github/workflows/release.yml) manually in GitHub Actions to collect artifacts without publishing. To publish, align the versions in `package.json`, `src-tauri/Cargo.toml`, `src-tauri/tauri.conf.json` and the page header, update both lockfiles, then push the commit and matching `vMAJOR.MINOR.PATCH` tag. The workflow tests the app, builds on three operating systems and validates the packages before publishing.
 
-### Publicar no GitHub
+## Author
 
-O [workflow Desktop](.github/workflows/release.yml) precisa estar no repositório com Actions habilitado. Em **Actions → Desktop → Run workflow**, uma execução manual gera os artefatos para inspeção sem criar uma release.
-
-Para publicar, alinhe a versão em `package.json`, `src-tauri/tauri.conf.json` e `src-tauri/Cargo.toml`. Atualize o texto da versão no cabeçalho, regenere os arquivos de lock com npm e Cargo e inclua as alterações no commit. Com esse commit enviado ao remoto, crie e envie a tag correspondente. Exemplo para a versão 1.0.0:
-
-```sh
-git tag v1.0.0
-git push origin v1.0.0
-```
-
-A tag deve ter o formato `vMAJOR.MINOR.PATCH`. Somente a execução disparada pela tag publica uma release. Os testes e os três builds devem passar antes da publicação. O job final usa o token automático do GitHub com permissão de escrita em conteúdo. Não é necessário cadastrar um token pessoal.
-
-## Autor
-
-[César Dainezi](https://github.com/cesardainezi) · Dezembro de 2026
+[César Dainezi](https://github.com/cesardainezi)

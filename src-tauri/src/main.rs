@@ -11,13 +11,17 @@ fn open_repository(app: tauri::AppHandle) -> Result<(), String> {
 }
 
 #[tauri::command]
-async fn confirm_delete(window: tauri::Window) -> bool {
+async fn confirm_delete(window: tauri::Window, language: String) -> bool {
+    let (message, delete, cancel) = match language.as_str() {
+        "pt" => ("Excluir este alarme?", "Excluir", "Cancelar"),
+        _ => ("Delete this alarm?", "Delete", "Cancel"),
+    };
     window
         .dialog()
-        .message("Excluir este alarme?")
+        .message(message)
         .title("Multi Timer")
         .parent(&window)
-        .buttons(MessageDialogButtons::OkCancel)
+        .buttons(MessageDialogButtons::OkCancelCustom(delete.into(), cancel.into()))
         .blocking_show()
 }
 

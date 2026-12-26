@@ -1,6 +1,6 @@
 [package]
 name = "multi-timer"
-version = "1.0.0"
+version = "1.1.0"
 authors = ["César Dainezi"]
 edition = "2021"
 description = "Temporizador de sequências com alarmes configuráveis"

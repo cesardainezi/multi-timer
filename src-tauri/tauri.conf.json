@@ -1,7 +1,7 @@
 {
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Multi Timer",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "identifier": "com.cesardainezi.multitimer",
   "build": {
     "beforeDevCommand": "npm run frontend",

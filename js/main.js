@@ -28,12 +28,13 @@ if (desktop) {
 
 async function deleteAlarm(index) {
     const alarm = alarms[index];
+    const language = document.documentElement.lang.startsWith("pt") ? "pt" : "en";
     const confirmed = desktop
-        ? await desktop.invoke("confirm_delete").catch((error) => {
+        ? await desktop.invoke("confirm_delete", { language }).catch((error) => {
               console.error(error);
               return false;
           })
-        : confirm("Excluir este alarme?");
+        : confirm(language === "pt" ? "Excluir este alarme?" : "Delete this alarm?");
     if (!confirmed || alarms[index] !== alarm) return;
     removeAlarm(index);
     onAlarmRemoved(index);
